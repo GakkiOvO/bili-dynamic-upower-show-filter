@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         B站充电视频显示/过滤
 // @namespace    bili-dynamic-upower-show-filter
-// @version      1.6.0
-// @description  首页推荐信息流和首页顶部「动态」悬停弹窗里，给充电专属视频缩略图补上和动态详情页一致的「充电专属」角标，并在标题前加上和「专栏」标签同款的「充电」标签；油猴菜单里可切换过滤，把它们隐藏
+// @version      1.6.1
+// @description  首页推荐信息流里给充电专属视频封面补上「充电专属」角标；首页顶部「动态」悬停弹窗里给视频动态加角标，并在标题前加上「充电」标签；油猴菜单里可切换过滤，把它们隐藏
 // @license      MIT
 // @match        https://www.bilibili.com/*
 // @updateURL    https://github.com/GakkiOvO/bili-dynamic-upower-show-filter/raw/main/bili-dynamic-upower-show-filter.user.js
@@ -60,14 +60,9 @@
         'font-size:13px;line-height:13px;border-radius:3px;}' +
       '.bili-video-card__image .' + BADGE_CLS + ' .b-img,' +
       '.bili-video-card__image .' + BADGE_CLS + ' .b-img img{width:18px;height:18px;}' +
-      /* 弹窗标题前的「充电」标签：规则照抄 .all-in-one-article-title .article-tag */
+      /* 弹窗标题前的「充电」标签：规则照抄 .all-in-one-article-title .article-tag（仅动态弹窗使用） */
       '.all-in-one-article-title .' + TAG_CLS + '{width:32px;margin-right:4px;padding:0 2px;' +
         'color:var(--brand_pink,#ff6699);border:1px solid var(--brand_pink,#ff6699);border-radius:2px;font-size:12px;}' +
-      /* 首页卡片标题前的「充电」标签（同款粉框） */
-      '.bili-video-card__info--tit .' + TAG_CLS + '{display:inline-block;width:30px;height:18px;line-height:16px;' +
-        'margin-right:4px;padding:0 2px;box-sizing:border-box;text-align:center;vertical-align:-3px;' +
-        'color:var(--brand_pink,#ff6699);border:1px solid var(--brand_pink,#ff6699);border-radius:2px;' +
-        'font-size:12px;font-weight:400;}' +
       '.' + HIDDEN_CLS + '{display:none!important;}';
     (document.head || document.documentElement).appendChild(st);
   }
@@ -124,18 +119,15 @@
   }
 
   function addTag(item) {
+    // 标题前「充电」标签只给「动态」弹窗里的视频动态加；首页信息流卡片只加封面角标
+    if (isFeedCard(item)) return;
     if (item.querySelector('.' + TAG_CLS)) return;
     var title = titleOf(item);
     if (!title || !title.parentNode) return;
     var t = document.createElement('span');
     t.className = TAG_CLS;
     t.textContent = '充电';
-    if (isFeedCard(item)) {
-      // h3.bili-video-card__info--tit > a，插在标题文字前
-      title.insertBefore(t, title.firstChild);
-    } else {
-      title.parentNode.insertBefore(t, title);
-    }
+    title.parentNode.insertBefore(t, title);
   }
 
   function resetVisual(item) {
@@ -233,7 +225,13 @@
         it.classList.add(ITEM_CLS);
         var cov = coverOf(it);
         if (cov && !cov.querySelector('.' + BADGE_CLS)) addBadge(it);
-        if (!it.querySelector('.' + TAG_CLS)) addTag(it);
+        if (isFeedCard(it)) {
+          // 首页卡片不需要标题前标签；若残留旧版插入的标签则清掉
+          var oldTag = it.querySelector('.' + TAG_CLS);
+          if (oldTag) oldTag.parentNode.removeChild(oldTag);
+        } else if (!it.querySelector('.' + TAG_CLS)) {
+          addTag(it);
+        }
         applyFilterTo(it);
         continue;
       }
