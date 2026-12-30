@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         B站首页「动态」充电视频显示/过滤
+// @name         B站充电视频显示/过滤
 // @namespace    bili-dynamic-upower-show-filter
-// @version      1.5.0
-// @description  首页顶部「动态」悬停弹窗和首页推荐信息流里，给充电专属视频缩略图补上和动态详情页一致的「充电专属」角标，并在标题前加上和「专栏」标签同款的「充电」标签；油猴菜单里可切换过滤，把它们隐藏
+// @version      1.6.0
+// @description  首页推荐信息流和首页顶部「动态」悬停弹窗里，给充电专属视频缩略图补上和动态详情页一致的「充电专属」角标，并在标题前加上和「专栏」标签同款的「充电」标签；油猴菜单里可切换过滤，把它们隐藏
 // @license      MIT
 // @match        https://www.bilibili.com/*
 // @updateURL    https://github.com/GakkiOvO/bili-dynamic-upower-show-filter/raw/main/bili-dynamic-upower-show-filter.user.js
